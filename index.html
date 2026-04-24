@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acceso al Curso</title>
+  <link href="https://fonts.googleapis.com/css2?family=Asap:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Asap', sans-serif;
+      background: #f9f9f9;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #login-box {
+      background: white;
+      padding: 40px;
+      border-radius: 16px;
+      box-shadow: 0 4px 32px rgba(0,0,0,0.12);
+      width: 340px;
+      text-align: center;
+      border-top: 6px solid #ba0020;
+    }
+    h2 {
+      font-size: 1.3rem; font-weight: 700;
+      font-style: italic; color: #ba0020;
+      margin-bottom: 4px;
+    }
+    p { font-size: 0.85rem; color: #888; margin-bottom: 24px; }
+    input {
+      width: 100%; padding: 11px 14px; margin-bottom: 12px;
+      border: 1.5px solid #dde1e7; border-radius: 8px;
+      font-size: 14px; font-family: 'Asap', sans-serif;
+      outline: none; transition: border 0.2s;
+    }
+    input:focus { border-color: #ba0020; }
+    button {
+      width: 100%; padding: 12px; background: #ba0020;
+      color: white; border: none; border-radius: 8px;
+      font-size: 15px; font-family: 'Asap', sans-serif;
+      font-weight: 600; cursor: pointer; transition: background 0.2s;
+    }
+    button:hover { background: #950018; }
+    button:disabled { background: #e08090; cursor: not-allowed; }
+    #login-error { color: #dc2626; font-size: 13px; margin-top: 10px; display: none; }
+    #login-ok {
+      background: #f0fdf4; border: 1px solid #bbf7d0;
+      border-radius: 8px; padding: 8px 14px;
+      color: #15803d; font-size: 13px;
+      margin-bottom: 12px; display: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="login-box">
+    <h2>Universidad Corporativa</h2>
+    <p>Verifica tu identidad para acceder al curso</p>
+    <div id="login-ok"></div>
+    <input type="text"     id="login-usuario" placeholder="Usuario o correo" />
+    <input type="password" id="login-pass"    placeholder="Contraseña" />
+    <button id="login-btn" onclick="validarLogin()">Ingresar</button>
+    <div id="login-error"></div>
+  </div>
+
+  <script>
+    // ⚙️ ÚNICA LÍNEA QUE DEBES CAMBIAR:
+    var API_URL = "https://script.google.com/macros/s/AKfycbzCSaAgqBCMbygBcTCo5FjJhy-610gInvcUKoL8Y9xkUqfyW4NKcssIQP7VE7CyWUqzNA/exec";
+
+    // Esto lee automáticamente la URL del curso que viene en el enlace
+    var params  = new URLSearchParams(window.location.search);
+    var cursoURL = params.get('curso');
+
+    function validarLogin() {
+      var usuario = document.getElementById('login-usuario').value.trim();
+      var pass    = document.getElementById('login-pass').value.trim();
+      var btn     = document.getElementById('login-btn');
+      var error   = document.getElementById('login-error');
+      var ok      = document.getElementById('login-ok');
+
+      if (!usuario || !pass) {
+        error.textContent = '⚠️ Por favor completa todos los campos';
+        error.style.display = 'block';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Validando...';
+      error.style.display = 'none';
+
+      fetch(API_URL + "?usuario=" + encodeURIComponent(usuario) + "&password=" + encodeURIComponent(pass))
+        .then(function(r){ return r.json(); })
+        .then(function(data){
+          if (data.valido) {
+            ok.textContent = '👋 Bienvenido/a, ' + data.nombre;
+            ok.style.display = 'block';
+            setTimeout(function(){
+              window.location.href = cursoURL;
+            }, 1500);
+          } else {
+            error.textContent = '❌ Usuario o contraseña incorrectos';
+            error.style.display = 'block';
+            btn.disabled = false;
+            btn.textContent = 'Ingresar';
+          }
+        })
+        .catch(function(){
+          error.textContent = '⚠️ Error de conexión. Intenta de nuevo.';
+          error.style.display = 'block';
+          btn.disabled = false;
+          btn.textContent = 'Ingresar';
+        });
+    }
+
+    document.addEventListener('keydown', function(e){
+      if (e.key === 'Enter') validarLogin();
+    });
+  </script>
+</body>
+</html>
